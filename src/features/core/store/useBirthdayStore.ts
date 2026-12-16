@@ -139,24 +139,24 @@ const parseEnvJson = <T>(value: unknown): T | null => {
         return null;
     }
 };
-const envName = parseEnvString(import.meta.env.VITE_BIRTHDAY_NAME, import.meta.env.VITE_USER_NAME);
+const envName = parseEnvString(import.meta.env.VITE_BIRTHDAY_NAME, import.meta.env.VITE_USER_NAME) || 'Husnia';
 const rawRel = parseEnvString(
     import.meta.env.VITE_BIRTHDAY_RELATIONSHIP,
     import.meta.env.VITE_RELATIONSHIP,
     import.meta.env.VITE_THEME,
     import.meta.env.VITE_ROLE
 );
-const envRelationship: RelationshipType = normalizeRelationship(rawRel);
+const envRelationship: RelationshipType = normalizeRelationship(rawRel || 'partner');
 
 const rawGender = parseEnvString(import.meta.env.VITE_BIRTHDAY_GENDER, import.meta.env.VITE_GENDER);
-const envGender: GenderType = normalizeGender(rawGender);
+const envGender: GenderType = normalizeGender(rawGender || 'female');
 
 const envColor = parseEnvString(import.meta.env.VITE_BIRTHDAY_COLOR, import.meta.env.VITE_THEME_COLOR, import.meta.env.VITE_FAVORITE_COLOR) ||
     (envRelationship === 'partner' ? '#FF2A6D' : envRelationship === 'friend' ? '#00D2FF' : '#FF6B6B');
-const envMessage = parseEnvString(import.meta.env.VITE_BIRTHDAY_CUSTOM_MESSAGE, import.meta.env.VITE_CUSTOM_MESSAGE);
-const envSenderName = parseEnvString(import.meta.env.VITE_BIRTHDAY_WISHER_NAME, import.meta.env.VITE_WISHER_NAME);
-const envAge = parseEnvNumber(import.meta.env.VITE_BIRTHDAY_AGE, null);
-let envDate: Date | null = null;
+const envMessage = parseEnvString(import.meta.env.VITE_BIRTHDAY_CUSTOM_MESSAGE, import.meta.env.VITE_CUSTOM_MESSAGE) || 'Happy Birthday, Huzan. My kind, loyal, trustworthy, caring future wife.';
+const envSenderName = parseEnvString(import.meta.env.VITE_BIRTHDAY_WISHER_NAME, import.meta.env.VITE_WISHER_NAME) || 'Hamza';
+const envAge = parseEnvNumber(import.meta.env.VITE_BIRTHDAY_AGE, 24);
+let envDate: Date | null = new Date('2002-12-17T00:00:00');
 try {
     if (import.meta.env.VITE_BIRTHDAY_DATE) {
         const cleanDate = import.meta.env.VITE_BIRTHDAY_DATE.replace('TH', 'T');
@@ -164,10 +164,12 @@ try {
     }
 }
 catch (_e) {
-    envDate = null;
+    envDate = new Date('2002-12-17T00:00:00');
 }
 const envItems = parseEnvList(import.meta.env.VITE_BIRTHDAY_INTERESTS, import.meta.env.VITE_FAVORITE_ITEMS);
+if (envItems.length === 0) envItems.push('Kindness', 'Loyalty', 'Trust', 'Caring');
 const envFavoriteEmojis = parseEnvList(import.meta.env.VITE_FAVORITE_EMOJIS, import.meta.env.VITE_BIRTHDAY_EMOJIS);
+if (envFavoriteEmojis.length === 0) envFavoriteEmojis.push('🎉', '💖', '✨', '🎂', '🌸');
 
 // Support all photo environment variables (singular, plural, numbered, without VITE_)
 const rawPhotoSources = [
@@ -223,8 +225,11 @@ const envVideos = [
     import.meta.env.VITE_VIDEO_2,
     import.meta.env.VITE_VIDEO_3,
 ].map(parseEnvString).filter(Boolean) as string[];
-const envLetterTitle = parseEnvString(import.meta.env.VITE_BIRTHDAY_LETTER_TITLE, import.meta.env.VITE_CARD_TITLE_SURPRISE);
-const envLetterOverride = parseEnvString(import.meta.env.VITE_BIRTHDAY_LETTER_OVERRIDE).replace(/\\n/g, '\n');
+const envLetterTitle = parseEnvString(import.meta.env.VITE_BIRTHDAY_LETTER_TITLE, import.meta.env.VITE_CARD_TITLE_SURPRISE) || 'To My Future Wife';
+const envLetterOverride = (
+    parseEnvString(import.meta.env.VITE_BIRTHDAY_LETTER_OVERRIDE) ||
+    'My dearest Husnia, my beloved Huzan,\n\nToday I celebrate the kind, loyal, trustworthy, and caring woman you are. You are my girlfriend, my future wife, and the most precious person in my life.\n\nEvery moment with you feels special, and I am grateful for every memory we are building. May this new year bring you happiness, peace, success, and all the love your beautiful heart deserves.\n\nHappy Birthday, my love.\n\nForever yours,\nHamza'
+).replace(/\\n/g, '\n');
 const envShowCake = parseEnvBoolean(import.meta.env.VITE_SHOW_CAKE_SECTION, true);
 const envShowPhotos = parseEnvBoolean(import.meta.env.VITE_SHOW_PHOTO_SECTION ?? import.meta.env.VITE_SHOW_PHOTOS_SECTION, true);
 const envShowQuiz = parseEnvBoolean(import.meta.env.VITE_SHOW_QUIZ_SECTION, true);
